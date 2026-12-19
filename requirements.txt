@@ -1,7 +1,7 @@
 # AnyToMD 项目依赖库（Windows）
 
 # 核心转换引擎与界面
-markitdown>=0.1.1
+markitdown>=0.1.10  # 2026-12-18 23:22 修改：由>=0.1.1升级到>=0.1.10；主程序构造MarkItDown时显式放宽ArchiveLimits/PdfLimits以兼容0.1.7行为，且限制值可在设置页动态调整
 customtkinter==5.2.2
 
 # 文档与表格处理
@@ -24,6 +24,14 @@ pypdfium2>=4.30.1
 # 图片、OCR 与媒体处理
 Pillow>=10.4.0
 pytesseract>=0.3.13
+# 2026-12-18 23:22 新增：RapidOCR 3.10.1 高精度OCR及其运行依赖（作用：可选OCR引擎；目的：设置开关开启且模型校验通过时使用，否则自动回退Tesseract）
+rapidocr==3.10.1
+pyclipper==1.4.0
+shapely==2.2.0
+omegaconf==2.4.0
+antlr4-python3-runtime==4.9.3
+opencv-python-headless>=4.5.1.48
+onnxruntime>=1.19.0
 pydub>=0.25.1
 SpeechRecognition>=3.10.4
 
@@ -32,6 +40,10 @@ requests>=2.32.3
 
 # Windows 平台依赖
 pywin32>=306; platform_system == "Windows"
+
+# 增强引擎（2026-12-19 16:00 新增：R54第四批P2-15——补齐此前遗漏的顶层声明；当前已验证版本，导入名分别为 anydoc / pdf_inspector）
+firecrawl-anydoc==0.2.4
+pdf-inspector==1.17.0
 
 # 可选能力
 textract>=1.6.5
