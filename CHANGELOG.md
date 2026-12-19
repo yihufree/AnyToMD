@@ -171,7 +171,7 @@
 
 - `AnyToMD_build.py` 中 magika 依赖说明由“MarkItDown 0.1.7 硬依赖”同步为“0.1.7 起硬依赖，当前推荐 MarkItDown 0.1.10”
 - 打包开始时输出当前软件版本、打包日期与输出 EXE 文件名，便于核对版本日期（输出名仍为 `AnyToMD_v{APP_VERSION}_{打包当日YYYYMMDD}.exe`）
-- `AnyToMD_v0.1.10_20261219.spec` 顶部补充版本/日期同步说明（历史 `AnyToMD_v0.1.7_20260902.spec` 保留不动）
+- `AnyToMD_v0.1.10_20261219.spec` 由 PyInstaller 每次打包时自动重新生成（名称含版本与打包日期；历史 `AnyToMD_v0.1.7_20260902.spec` 保留不动）
 
 ### 仓库文档同步
 
@@ -186,3 +186,19 @@
 
 - 执行语法检查与全量回归测试（`regression_smoke.py`）
 - 采用模式 1（全内置单 EXE：含 RapidOCR 代码、依赖与 3 个模型）打包，产物为 `dist/AnyToMD_v0.1.10_20261219.exe`
+
+## 2026-12-19 修复（R56：单 EXE 中 numpy 收集不完整导致 OCR 检测误报“未支持”）
+
+### 问题
+- 打包单 EXE 中“设置 → 重新检测转换引擎状态”显示“✗ OCR文字识别支持 - 未支持”，源码运行正常。
+
+### 根因
+- 打包环境 PyInstaller 6.0.0 自带的旧版 numpy 钩子与 numpy 2.5.1 不兼容：遗漏 `numpy.libs\msvcp140-*.dll` 私有运行库与 `numpy._core._exceptions` 等子模块，导致冻结环境中 `import numpy` 失败；`pytesseract` 仅捕获 `ModuleNotFoundError`，DLL 加载失败抛出的 `ImportError` 向上传播，被主程序判定为“未支持”。
+
+### 修复
+- `AnyToMD_build.py` 新增 `_add_numpy_collection_args()`：打包时添加 `--collect-submodules numpy`，并把 `numpy.libs` 目录下全部 DLL 通过 `--add-binary` 收集到 `numpy.libs`。
+- `regression_smoke.py` R55 用例补充 numpy 收集参数断言；spec 断言改为校验自动生成的 EXE 名称与版本日期一致。
+
+### 验证
+- 单项测试：`NUMPY_ARGS_OK: 6`、`R56 SINGLE TEST OK`。
+- 重新按模式 1 打包成功：`dist/AnyToMD_v0.1.10_20261219.exe`（约 264.48 MB）；归档已确认包含 `numpy.libs\msvcp140-*.dll`、`numpy.libs\libscipy_openblas*.dll`、`numpy._core._exceptions` 及 RapidOCR 3 个 ONNX 模型。
