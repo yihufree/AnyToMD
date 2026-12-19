@@ -85,6 +85,21 @@ def _add_rapidocr_bundled_args(cmd, include_models):
         cmd.extend(["--collect-all", dep_pkg])
     print("已添加 RapidOCR 内置收集参数（" + ("含模型" if include_models else "不含模型，模型外置") + "）")
 
+def _add_numpy_collection_args(cmd):  # 2026-12-19 22:20 修改：R56——修复单EXE中numpy导入失败导致OCR检测误报“未支持”（作用：补全numpy子模块与numpy.libs目录私有DLL；目的：PyInstaller 6.0.0旧numpy钩子不兼容numpy 2.5.1，会遗漏numpy._core._exceptions及msvcp140-*.dll）
+    """为旧版 PyInstaller 补充 numpy 2.x 所需的子模块与 numpy.libs DLL 收集参数"""
+    cmd.extend(["--collect-submodules", "numpy"])
+    location = _get_package_location("numpy")
+    if location and location[0]:
+        libs_dir = os.path.join(os.path.dirname(location[1]), "numpy.libs")
+        added = 0
+        if os.path.isdir(libs_dir):
+            for dll in sorted(glob.glob(os.path.join(libs_dir, "*.dll"))):
+                cmd.extend(["--add-binary", f"{dll};numpy.libs"])
+                added += 1
+        print(f"已添加 numpy 收集参数（子模块 + numpy.libs DLL: {added} 个）")
+    else:
+        print("警告: 未找到 numpy 包目录，仅添加 --collect-submodules numpy")
+
 def _write_model_guide(model_dir):
     """在模型目录写入说明文件（供用户查看模型下载地址与SHA256）"""
     os.makedirs(model_dir, exist_ok=True)
@@ -494,6 +509,9 @@ def build_executable(ocr_mode=_RAPIDOCR_OCR_MODE_ALL):
 
     for pkg in collect_packages:
         cmd.extend(["--collect-all", pkg])
+
+    # 2026-12-19 22:20 修改：R56——补充numpy子模块与numpy.libs私有DLL（作用/目的：修复单EXE内numpy导入失败，避免pytesseract误报未支持及RapidOCR不可用）
+    _add_numpy_collection_args(cmd)
 
     # 2026-12-18 23:30 新增：按用户选择的RapidOCR打包模式添加收集/排除参数（作用：全内置或模型外置时内置RapidOCR，外置运行库模式完全排除；目的：按需控制EXE体积）
     if ocr_mode in (_RAPIDOCR_OCR_MODE_ALL, _RAPIDOCR_OCR_MODE_EXTERNAL_MODELS):
