@@ -391,7 +391,13 @@ def _collect_native_extension_binaries(cmd):  # 2026-09-02 新增：PyO3 单模�
 
 def build_executable(ocr_mode=_RAPIDOCR_OCR_MODE_ALL):
     """执行打包命令（ocr_mode: all全内置 / external_models外置模型 / external_runtime外置RapidOCR+模型）"""
-    main_script = "AnyToMD_main.py"  # 2026-09-02 修改：主文件改为固定名（不再随版本号变化），确保项目稳定
+    # 2026-12-20 10:32 修改：R58——统一以脚本所在目录为基准解析主程序/图标/规格目录（作用：将PyInstaller自动生成的spec定向到build/spec，避免覆盖仓库手工维护的版本；目的：彻底解决每次打包后spec被覆盖导致R54回归失败的问题）
+    project_dir = os.path.dirname(os.path.abspath(__file__))
+    icon_path = os.path.join(project_dir, "icon.ico")
+    spec_dir = os.path.join(project_dir, "build", "spec")
+    os.makedirs(spec_dir, exist_ok=True)
+    print(f"PyInstaller 临时规格文件输出目录: {spec_dir}")
+    main_script = os.path.join(project_dir, "AnyToMD_main.py")  # 2026-09-02 修改：主文件改为固定名（不再随版本号变化），确保项目稳定；2026-12-20 10:32 修改：R58——改用绝对路径以配合--specpath
     app_version = _get_app_version_from_source(main_script)  # 2026-09-02 修改：版本号从源码 APP_VERSION 常量读取（主文件名不再含版本号）
     build_date = datetime.datetime.now().strftime("%Y%m%d")  # 2026-04-01 16:45:00 修改：日期采用 YYYYMMDD
     exe_name = f"AnyToMD_v{app_version}_{build_date}"  # 2026-04-01 16:45:00 修改：输出文件名=固定内容+版本+日期
@@ -410,8 +416,10 @@ def build_executable(ocr_mode=_RAPIDOCR_OCR_MODE_ALL):
         "PyInstaller",
         "--onefile",
         "--noconsole",
-        "--icon=icon.ico",
-        "--add-data", "icon.ico;.",
+        # 2026-12-20 10:32 修改：R58——图标与规格目录改为绝对路径/独立目录（作用：spec定向往build/spec且相对资源可正确定位；目的：仓库根目录手工维护的spec不再被自动生成文件覆盖）
+        "--icon=" + icon_path,
+        "--add-data", f"{icon_path};.",
+        "--specpath", spec_dir,
         # markitdown 相关导入
         "--hidden-import", "markitdown",
     ]
@@ -566,12 +574,14 @@ def build_executable(ocr_mode=_RAPIDOCR_OCR_MODE_ALL):
         cmd.extend(["--exclude-module", mod])
         
     poppler_added = False
-    for poppler_dir in sorted(glob.glob("poppler*")):
-        if not os.path.isdir(poppler_dir):
+    # 2026-12-20 10:32 修改：R58——Poppler目录按项目目录查找并以绝对路径源、相对目标名传入（作用：配合--specpath避免相对路径按spec目录解析失败；目的：保证生成的临时spec仍能正确定位Poppler资源）
+    for poppler_path in sorted(glob.glob(os.path.join(project_dir, "poppler*"))):
+        if not os.path.isdir(poppler_path):
             continue
-        poppler_bin = os.path.join(poppler_dir, "Library", "bin")
+        poppler_bin = os.path.join(poppler_path, "Library", "bin")
         if os.path.exists(os.path.join(poppler_bin, "pdftoppm.exe")):
-            cmd.extend(["--add-data", f"{poppler_dir};{poppler_dir}"])
+            poppler_dir = os.path.basename(poppler_path)
+            cmd.extend(["--add-data", f"{poppler_path};{poppler_dir}"])
             print(f"已将本地 Poppler 依赖包含在打包中: {poppler_dir}")
             poppler_added = True
             break

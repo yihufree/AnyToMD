@@ -171,7 +171,7 @@
 
 - `AnyToMD_build.py` 中 magika 依赖说明由“MarkItDown 0.1.7 硬依赖”同步为“0.1.7 起硬依赖，当前推荐 MarkItDown 0.1.10”
 - 打包开始时输出当前软件版本、打包日期与输出 EXE 文件名，便于核对版本日期（输出名仍为 `AnyToMD_v{APP_VERSION}_{打包当日YYYYMMDD}.exe`）
-- `AnyToMD_v0.1.10_20261219.spec` 由 PyInstaller 每次打包时自动重新生成（名称含版本与打包日期；历史 `AnyToMD_v0.1.7_20260902.spec` 保留不动）
+- `AnyToMD_v0.1.10_20261219.spec` 保留手工维护版本（动态定位原生扩展与 numpy.libs DLL，不含本机绝对路径；历史 `AnyToMD_v0.1.7_20260902.spec` 保留不动）
 
 ### 仓库文档同步
 
@@ -202,3 +202,40 @@
 ### 验证
 - 单项测试：`NUMPY_ARGS_OK: 6`、`R56 SINGLE TEST OK`。
 - 重新按模式 1 打包成功：`dist/AnyToMD_v0.1.10_20261219.exe`（约 264.48 MB）；归档已确认包含 `numpy.libs\msvcp140-*.dll`、`numpy.libs\libscipy_openblas*.dll`、`numpy._core._exceptions` 及 RapidOCR 3 个 ONNX 模型。
+
+## 2026-12-20 全量回归修复（R57：恢复被自动生成覆盖的 spec）
+
+- 全量回归首次失败于 R54 的 spec 断言：R56 重新打包时 PyInstaller 自动生成同名 `.spec` 并覆盖了手工维护版本，带入了本机绝对路径。
+- 已备份自动生成的 spec，并恢复 `AnyToMD_v0.1.10_20261219.spec` 的手工维护版本：动态定位 `anydoc/_anydoc.pyd`、`pdf_inspector.pyd` 与 `numpy.libs/*.dll`，并保留 `collect_submodules('numpy')`，不含本机绝对路径。
+- 单项 spec 校验通过后重跑全量回归测试，输出 `OK`，退出码 0。
+
+## 2026-12-20 彻底修复（R58：打包 spec 隔离到 build/spec，不再覆盖仓库文件）
+
+### 方案
+- 在 `AnyToMD_build.py` 中新增项目目录基准 `project_dir`，将 PyInstaller 临时规格文件通过 `--specpath` 定向到 `build/spec/`；主程序、图标、图标 `--add-data` 与 Poppler 目录均改为绝对路径，确保临时 spec 位于子目录时资源仍可正确定位。
+- 仓库根目录的 `AnyToMD_v0.1.10_20261219.spec` 作为手工维护的参考规格保持不变，后续每次打包无需再手工恢复。
+
+### 验证
+- 单项验证：`py_compile` 通过；模拟打包命令校验 `--specpath`、绝对路径主程序/图标/Poppler 全部正确（`R58 BUILD CMD CHECK OK`、`R58 SINGLE TEST OK`）；最小样例实测 `--specpath` 后根目录不生成 spec、`build/spec/dummy_app.spec` 生成且 EXE 正常产出；R55/R58 回归断言通过。
+- 同步修订 `docs/打包指南.md` 中规格文件说明。
+
+## 2026-12-20 更新（R63方案A：PDF 矢量短楷体拟声字最小修正；R64：Excel 无 pandas 化——.xlsx 首选 AnyDoc、.xls 首选 xlrd）
+
+### PDF 矢量短楷体拟声字最小修正（R63方案A）
+
+- 新增 `_is_pdf_geom_short_kaiti_line`、`_is_pdf_geom_single_char_kaiti_block`、`_merge_pdf_geom_single_char_aside_groups` 三个纯函数；`_build_pdf_geom_block` 对 1~2 字楷体倾斜短行放宽方向过滤；`_format_pdf_geom_aside_group` 将同页相邻的 ≥2 个相同单字楷体旁注合并为一行紧凑引用（如 `> 嗒 嗒 ...`）
+- 样本验证：第 9 页 8 个“嗒”、第 98 页 4 个“嗒”全部保留，其余 468 页文本逐字符不变；PDF 其他路径未改动
+
+### Excel 转换无 pandas 化（R64）
+
+- `.xls` 首选 xlrd 直接读取生成 Markdown 表格：逐工作表输出 `##` 标题、空表输出“（空工作表）”、数字去除 `.0` 伪影、日期输出 `YYYY-MM-DD` / `YYYY-MM-DD HH:MM:SS`、布尔输出 `TRUE/FALSE`、单元格竖线转义 `\|`、单元格内换行转为 `<br>`；合并单元格保留左上角值（不做展开填充）
+- `.xls` 无法解析（加密、损坏或缺少 xlrd）时不再静默失败，提示用户“请另存为 .xlsx 后转换（先转 XLSX）”
+- `.xlsx` 首选 AnyDoc 原生引擎（不依赖 pandas，转义、日期、布尔、空值处理质量优于 MarkItDown/pandas 路线）；AnyDoc 不可用或失败时回退 MarkItDown CLI 与 API，再走兜底
+- 修复单文件链路 `FileNotFoundError` 与 API 失败时直接 `raise` 的问题：改为伪失败并交由 AnyDoc 兜底，不再中断转换
+- 单文件与批量链路同步采用相同的 Excel 引擎路由与失败提示；引擎状态面板、文件类型与所需模块映射同步更新（xlrd 缺失提示、AnyDoc 文案）
+- 依赖结论：项目不依赖 pandas（`requirements.txt` / `requirements-lock.txt` 均不含 pandas，打包脚本排除 pandas；开发环境仍需 MarkItDown 0.1.10 与 xlrd 2.0.2，xlrd 由 MarkItDown 可选依赖自动收集进 EXE）
+
+### 文档同步
+
+- “关于”页（CustomTkinter 与 ttk 两套界面同步）：更新 Excel 引擎说明（.xlsx 首选 AnyDoc、.xls 首选 xlrd、不依赖 pandas、.xls 失败提示另存为 .xlsx）、AnyDoc 角色说明与 PDF 短楷体拟声字修正说明
+- `README.md`、`docs/使用指南.md`、`docs/打包指南.md`、`docs/项目结构图清单.md`、`CONTRIBUTING.md`、`SECURITY.md`、`.github/ISSUE_TEMPLATE/bug_report.md`、`.github/pull_request_template.md` 同步最新进展、依赖说明（无 pandas、含 xlrd）与验证/打包要点

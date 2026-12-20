@@ -24,4 +24,5 @@
 
 - 本项目不是沙箱，不负责隔离恶意文档
 - 本项目默认假定在可信本地环境中运行
+- Excel 转换不依赖 pandas：`.xlsx` 使用纯 Rust 的 AnyDoc，`.xls` 使用 xlrd 本地解析，均不联网
 - 本地设置与日志保存于用户主目录（`~/.markitdown_gui_settings.json`、`~/.anytomd_logs/anytomd_app.log*`）；日志写入前自动脱敏（用户主目录替换为 `~`、移除 URL 查询参数与片段、超长截断），本程序无遥测与后台上传；对外分享日志前仍建议自行复核

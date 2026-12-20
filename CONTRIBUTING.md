@@ -29,6 +29,7 @@ python .\regression_smoke.py
 ```
 
 - 若修改了打包脚本（`AnyToMD_build.py`），建议先在**单一 Python 环境**中重建验证（依赖优先安装 `requirements-lock.txt` 锁定版本，保证可复现）；打包机应避免多套 Python 混用或无关科学计算库（如 torch/torchvision/pandas）干扰
+- Excel 转换不依赖 pandas：`.xlsx` 首选 AnyDoc、`.xls` 首选 xlrd 直接解析；不要为 Excel 功能引入 pandas。修改 Excel 路由或失败提示时，需同时验证单文件与批量链路，并补充单项测试（多工作表、空表占位、日期/布尔、竖线转义/换行、`.xls` 失败提示另存为 `.xlsx`）
 - 打包与发布前请阅读 [docs/打包指南.md](docs/打包指南.md)，按目标产品形态（1 全内置单 EXE / 2 内置代码+外置模型 / 3 外置运行库+模型）核对产物结构、外置目录与说明文件，并按指南第 8 节完成验收；发布说明中应写明所采用的产品形态
 
 ## 4. 提交建议

@@ -2184,14 +2184,15 @@ class MarkItDownApp:
                 "• PDF（含文本型/扫描件/版式保持等五种输出模式）\n"
                 "• PowerPoint（.ppt/.pptx）\n"
                 "• Word（.doc/.docx）\n"
-                "• Excel（.xls/.xlsx）\n"
+                "• Excel（.xls/.xlsx）：.xlsx 首选 AnyDoc 引擎，.xls 首选 xlrd 直接解析生成 Markdown 表格（均不依赖 pandas；.xls 失败时提示先另存为 .xlsx）\n"
                 "• 图片 (EXIF 元数据和 OCR；smart 模式 MarkItDown 返回空时自动回退 OCR)\n"
                 "• 音频 (EXIF 元数据和语音转录)\n"
                 "• HTML、HTM、MHTML；书签 HTML（Chrome/Netscape 书签层级还原为 Markdown）\n"
                 "• 文本格式 (CSV, JSON, XML)\n"
                 "• ZIP 文件 (遍历内容)\n\n"
                 "增强引擎与关键能力：\n"
-                "• AnyDoc 兜底：Office 文档在其他方法均失败时自动启用，保留标题层级与表格结构\n"
+                "• PDF 图文混排：矢量图形中的 1~2 字短楷体拟声字放宽方向过滤并保留，同页相邻同字单字楷体旁注合并为一行紧凑引用\n"
+                "• AnyDoc 引擎：.xlsx 等 Office 文档首选解析，其他方法均失败时自动兜底，保留标题层级与表格结构（不依赖 pandas）\n"
                 "• pdf-inspector 引擎：纯文本型 PDF 的智能识别与高质量 Markdown 输出（设置页可选自动/图文混排优先/pdf-inspector优先）\n"
                 "• MarkItDown 0.1.10 引擎：归档单成员/累计解压上限可在设置页动态调整（PDF 输入大小限制随之生效）；DOC/DOCX/PPTX 原位图片以完整 data URI 内嵌保留，不再因归档限制丢失\n"
                 "• RapidOCR 3.10.1 可选高精度 OCR：默认关闭，需本地三模型齐全且 SHA256 校验通过；模型缺失或运行异常自动回退 Tesseract（不自动联网下载模型）\n"
@@ -2205,7 +2206,7 @@ class MarkItDownApp:
                 "• 仓库文档与更新记录：README.md（安装与使用）、CHANGELOG.md（更新记录）、docs/使用指南.md、docs/打包指南.md、docs/项目结构图清单.md、CONTRIBUTING.md、SECURITY.md\n"
                 "本软件为个人开发，产权属于开发者本人（本页所示作者名称为昵称，权利人为昵称对应的实际开发者）。作者许可您一项个人的、可撤销的、不可转让的、非独占地和非商业的合法使用本产品的权利，您不享有本产品的所有权。作者基于本协议对您的授权仅为授权您个人以非商业的目的对于本产品进行使用，任何超出个人使用目的的使用行为都必须另行获得作者本人具体的、单独的、书面的授权，协议未明示授权的其他一切权利仍由我方保留，您在行使该等权利前须另行获得我方的书面许可，同时我方如未行使前述任何权利，并不构成对该权利的放弃。严禁任何单位和个人未经授权将软件（或将项目改头换面）用于营利或非法用途，否则将追究法律责任。本软件为个人开发，开发者不承担任何责任，请用户自行承担使用风险。\n"
                 "💖🌹感谢您的使用！欢迎提出宝贵意见！😊 "
-            )  # 2026-12-19 02:04 修改：R38——关于页补充DOC/DOCX/PPTX原位图片内嵌保留、RapidOCR模型下载地址窗口增强（主/备地址复制下载检测、SHA256、动态目录）及三种产品打包形态说明（作用：与v0.1.10最新功能一致；目的：让用户准确了解功能与部署形态）  # 2026-12-19 16:00 修改：R54第四批P2-16——关于页补充本地数据与日志说明（作用：明确设置/日志路径、脱敏规则、无遥测与网络触发边界；目的：提升隐私透明度）  # 2026-12-19 16:21 修改：R55——关于页移除遗留开发安装命令并统一双UI文案，补充书签HTML格式与仓库文档索引（作用：双UI文案一致、内容准确；目的：与v0.1.10仓库文档同步）
+            )  # 2026-12-19 02:04 修改：R38——关于页补充DOC/DOCX/PPTX原位图片内嵌保留、RapidOCR模型下载地址窗口增强（主/备地址复制下载检测、SHA256、动态目录）及三种产品打包形态说明（作用：与v0.1.10最新功能一致；目的：让用户准确了解功能与部署形态）  # 2026-12-19 16:00 修改：R54第四批P2-16——关于页补充本地数据与日志说明（作用：明确设置/日志路径、脱敏规则、无遥测与网络触发边界；目的：提升隐私透明度）  # 2026-12-19 16:21 修改：R55——关于页移除遗留开发安装命令并统一双UI文案，补充书签HTML格式与仓库文档索引（作用：双UI文案一致、内容准确；目的：与v0.1.10仓库文档同步）  # 2026-12-20 14:09 修改：R67——关于页同步最新开发进展：补充 Excel .xlsx 首选 AnyDoc / .xls 首选 xlrd（不依赖 pandas、失败提示另存为 .xlsx）、AnyDoc 角色更新与 PDF 短楷体拟声字最小修正说明（作用：关于页与最新转换能力一致；目的：让用户准确了解引擎路由与限制）
 
             desc_text = ctk.CTkTextbox(
                 about_content,
@@ -2268,14 +2269,15 @@ class MarkItDownApp:
             "• PDF（含文本型/扫描件/版式保持等五种输出模式）\n"
             "• PowerPoint（.ppt/.pptx）\n"
             "• Word（.doc/.docx）\n"
-            "• Excel（.xls/.xlsx）\n"
+            "• Excel（.xls/.xlsx）：.xlsx 首选 AnyDoc 引擎，.xls 首选 xlrd 直接解析生成 Markdown 表格（均不依赖 pandas；.xls 失败时提示先另存为 .xlsx）\n"
             "• 图片 (EXIF 元数据和 OCR；smart 模式 MarkItDown 返回空时自动回退 OCR)\n"
             "• 音频 (EXIF 元数据和语音转录)\n"
             "• HTML、HTM、MHTML；书签 HTML（Chrome/Netscape 书签层级还原为 Markdown）\n"
             "• 文本格式 (CSV, JSON, XML)\n"
             "• ZIP 文件 (遍历内容)\n\n"
             "增强引擎与关键能力：\n"
-            "• AnyDoc 兜底：Office 文档在其他方法均失败时自动启用，保留标题层级与表格结构\n"
+            "• PDF 图文混排：矢量图形中的 1~2 字短楷体拟声字放宽方向过滤并保留，同页相邻同字单字楷体旁注合并为一行紧凑引用\n"
+            "• AnyDoc 引擎：.xlsx 等 Office 文档首选解析，其他方法均失败时自动兜底，保留标题层级与表格结构（不依赖 pandas）\n"
             "• pdf-inspector 引擎：纯文本型 PDF 的智能识别与高质量 Markdown 输出（设置页可选自动/图文混排优先/pdf-inspector优先）\n"
             "• MarkItDown 0.1.10 引擎：归档单成员/累计解压上限可在设置页动态调整（PDF 输入大小限制随之生效）；DOC/DOCX/PPTX 原位图片以完整 data URI 内嵌保留，不再因归档限制丢失\n"
             "• RapidOCR 3.10.1 可选高精度 OCR：默认关闭，需本地三模型齐全且 SHA256 校验通过；模型缺失或运行异常自动回退 Tesseract（不自动联网下载模型）\n"
@@ -2289,7 +2291,7 @@ class MarkItDownApp:
             "• 仓库文档与更新记录：README.md（安装与使用）、CHANGELOG.md（更新记录）、docs/使用指南.md、docs/打包指南.md、docs/项目结构图清单.md、CONTRIBUTING.md、SECURITY.md\n"
             "本软件为个人开发，产权属于开发者本人（本页所示作者名称为昵称，权利人为昵称对应的实际开发者）。作者许可您一项个人的、可撤销的、不可转让的、非独占地和非商业的合法使用本产品的权利，您不享有本产品的所有权。作者基于本协议对您的授权仅为授权您个人以非商业的目的对于本产品进行使用，任何超出个人使用目的的使用行为都必须另行获得作者本人具体的、单独的、书面的授权，协议未明示授权的其他一切权利仍由我方保留，您在行使该等权利前须另行获得我方的书面许可，同时我方如未行使前述任何权利，并不构成对该权利的放弃。严禁任何单位和个人未经授权将软件（或将项目改头换面）用于营利或非法用途，否则将追究法律责任。本软件为个人开发，开发者不承担任何责任，请用户自行承担使用风险。\n"
             "💖🌹感谢您的使用！欢迎提出宝贵意见！😊 "
-        )  # 2026-12-19 02:04 修改：R38——关于页补充DOC/DOCX/PPTX原位图片内嵌保留、RapidOCR模型下载地址窗口增强（主/备地址复制下载检测、SHA256、动态目录）及三种产品打包形态说明（作用：与v0.1.10最新功能一致；目的：让用户准确了解功能与部署形态）  # 2026-12-19 16:00 修改：R54第四批P2-16——关于页补充本地数据与日志说明（作用：明确设置/日志路径、脱敏规则、无遥测与网络触发边界；目的：提升隐私透明度）  # 2026-12-19 16:21 修改：R55——关于页移除遗留开发安装命令并统一双UI文案，补充书签HTML格式与仓库文档索引（作用：双UI文案一致、内容准确；目的：与v0.1.10仓库文档同步）
+        )  # 2026-12-19 02:04 修改：R38——关于页补充DOC/DOCX/PPTX原位图片内嵌保留、RapidOCR模型下载地址窗口增强（主/备地址复制下载检测、SHA256、动态目录）及三种产品打包形态说明（作用：与v0.1.10最新功能一致；目的：让用户准确了解功能与部署形态）  # 2026-12-19 16:00 修改：R54第四批P2-16——关于页补充本地数据与日志说明（作用：明确设置/日志路径、脱敏规则、无遥测与网络触发边界；目的：提升隐私透明度）  # 2026-12-19 16:21 修改：R55——关于页移除遗留开发安装命令并统一双UI文案，补充书签HTML格式与仓库文档索引（作用：双UI文案一致、内容准确；目的：与v0.1.10仓库文档同步）  # 2026-12-20 14:09 修改：R67——关于页同步最新开发进展：补充 Excel .xlsx 首选 AnyDoc / .xls 首选 xlrd（不依赖 pandas、失败提示另存为 .xlsx）、AnyDoc 角色更新与 PDF 短楷体拟声字最小修正说明（作用：关于页与最新转换能力一致；目的：让用户准确了解引擎路由与限制）
         
         desc_text = scrolledtext.ScrolledText(
             about_content, 
@@ -2470,6 +2472,11 @@ class MarkItDownApp:
                 'desc': 'Office 文档其他方法失败时自动启用（保留标题层级与表格结构）',
                 'module': 'anydoc'
             },
+            'xlrd': {  # 2026-12-20 13:40 新增：R64——旧版Excel(.xls)直接解析引擎（不依赖pandas）
+                'name': 'Excel旧版文档支持 (XLS)',
+                'desc': '支持 .xls 格式文档直接生成 Markdown 表格',
+                'module': 'xlrd'
+            },
             'pdf-inspector': {  # 2026-09-01 新增：pdf-inspector 引擎
                 'name': 'pdf-inspector 引擎',
                 'desc': '纯文本型 PDF 的智能识别与高质量 Markdown 输出',
@@ -2623,7 +2630,7 @@ class MarkItDownApp:
             '.docx': '基于python-docx',
             '.doc': '基于pywin32自动转换',
             '.pptx': '基于python-pptx',
-            '.xlsx': '基于openpyxl',
+            '.xlsx': '基于AnyDoc引擎（不依赖pandas，2026-12-20更新）',  # 2026-12-20 13:40 修改：R64——.xlsx首选AnyDoc解析，不再依赖pandas
             '.png': '基于PIL',
             '.jpg': '基于PIL',
             '.jpeg': '基于PIL',
@@ -2632,7 +2639,7 @@ class MarkItDownApp:
             '.mp3': '基于pydub和SpeechRecognition（转换前需确认上传第三方Google语音识别）',  # 2026-12-18 20:35 修改：N1方案B——功能检测说明如实披露需上传第三方
             '.wav': '基于pydub和SpeechRecognition（转换前需确认上传第三方Google语音识别）',  # 2026-12-18 20:35 修改：N1方案B——功能检测说明如实披露需上传第三方
             '.ppt': '基于AnyDoc兜底引擎(2026-09-01新增)',
-            '.xls': '基于AnyDoc兜底引擎(2026-09-01新增)',
+            '.xls': '基于xlrd直接解析（失败时提示另存为.xlsx，2026-12-20新增）',  # 2026-12-20 13:40 修改：R64——.xls首选xlrd解析，不再依赖pandas
         }
         
         for ext, desc in file_types.items():
@@ -2649,15 +2656,17 @@ class MarkItDownApp:
             elif ext == '.pptx':
                 required_modules = ['pptx']
             elif ext == '.xlsx':
-                required_modules = ['openpyxl']
+                required_modules = ['anydoc']  # 2026-12-20 13:40 修改：R64——.xlsx首选AnyDoc引擎（不依赖pandas）
             elif ext in ['.png', '.jpg', '.jpeg']:
                 required_modules = ['PIL']
             elif ext in ['.html', '.htm']:
                 required_modules = ['bs4', 'lxml']
             elif ext in ['.mp3', '.wav']:
                 required_modules = ['pydub', 'speech_recognition']
-            elif ext in ['.ppt', '.xls']:
+            elif ext == '.ppt':
                 required_modules = ['anydoc']
+            elif ext == '.xls':  # 2026-12-20 13:40 修改：R64——.xls首选xlrd直接解析（不依赖pandas）
+                required_modules = ['xlrd']
             
             # 检查所需模块是否都存在
             for module in required_modules:
@@ -5034,6 +5043,26 @@ class MarkItDownApp:
         lowered = (font_name or '').lower()
         return any(token in lowered for token in ('fzhtjw', 'fzchjw', 'fzchyw', 'fzltzh', 'fzdht', 'heiti', 'simhei', 'yahei'))
 
+    def _is_pdf_geom_short_kaiti_line(self, raw_line):
+        # 2026-12-20 12:50 新增：R63方案A——判断原始行是否为“1~2字纯楷体”短拟声字（作用：仅对这类倾斜短字放行，避免丢字如第9页“嗒”；目的：不误伤长旋转文字/其他字体装饰）
+        parts_chars = 0
+        kaiti_chars = 0
+        for span in raw_line.get('spans') or []:
+            font_name = str(span.get('font') or '')
+            if 'armorpiercing' in font_name.lower():  # 与主循环一致：过滤装饰字体碎片
+                continue
+            span_text = str(span.get('text') or '')
+            if not span_text:
+                continue
+            plain_len = len(re.sub(r'\s+', '', span_text))
+            if plain_len:
+                parts_chars += plain_len
+                if self._is_pdf_geom_aside_font(font_name):
+                    kaiti_chars += plain_len
+        if parts_chars < 1 or parts_chars > 2:
+            return False
+        return kaiti_chars == parts_chars
+
     def _build_pdf_geom_block(self, raw_block):
         raw_lines = raw_block.get('lines') or []
         lines = []
@@ -5052,7 +5081,9 @@ class MarkItDownApp:
             except Exception:
                 dir_x, dir_y = 1.0, 0.0
             if dir_x < 0.85 or abs(dir_y) > 0.35:  # 过滤角度较大的旋转/竖排装饰文字
-                continue
+                # 2026-12-20 12:50 修改：R63方案A——倾斜的短小楷体拟声字（1~2字，如第9/98页漫画上方“嗒”）不再丢弃（作用：恢复因方向过滤被丢的汉字；目的：旁注引用块内容完整且不误伤其他旋转装饰文字）
+                if not (dir_x >= 0.6 and abs(dir_y) <= 0.8 and self._is_pdf_geom_short_kaiti_line(raw_line)):
+                    continue
             parts = []
             for span in raw_line.get('spans') or []:
                 font_name = str(span.get('font') or '')
@@ -5324,7 +5355,46 @@ class MarkItDownApp:
         for group in groups:
             group['blocks'].sort(key=lambda b: (b['y0'], b['x0']))
         groups.sort(key=lambda g: (g['y0'], g['x0']))
+        # 2026-12-20 12:50 新增：R63方案A——合并同页相邻且相同的单字楷体旁注组（作用：第9/98页分散的“嗒”不再各自成引用块；目的：输出一行紧凑引用）
+        groups = self._merge_pdf_geom_single_char_aside_groups(groups)
         return groups, excluded_ids
+
+    def _is_pdf_geom_single_char_kaiti_block(self, block):
+        # 2026-12-20 12:50 新增：R63方案A——判断块是否为“单个汉字且全部为楷体”的短拟声字块（如“嗒”）
+        compact = re.sub(r'\s+', '', block.get('flat_text') or '')
+        if len(compact) != 1 or not re.fullmatch(r'[\u4e00-\u9fff]', compact):
+            return False
+        return block.get('aside_ratio', 0.0) >= 0.99
+
+    def _merge_pdf_geom_single_char_aside_groups(self, groups):
+        # 2026-12-20 12:50 新增：R63方案A——合并同页纵向相邻（<=24pt）且文本相同的单字楷体旁注组（作用：避免分散单字被拆成多个引用块；目的：保持原阅读顺序且仅作用于纯单字楷体组，不影响其他旁注）
+        merged = []
+        for group in groups:
+            single_text = None
+            blocks = group.get('blocks') or []
+            if blocks and all(self._is_pdf_geom_single_char_kaiti_block(b) for b in blocks):
+                texts = set(re.sub(r'\s+', '', b.get('flat_text') or '') for b in blocks)
+                if len(texts) == 1:
+                    single_text = next(iter(texts))
+            if single_text is not None:
+                target = None
+                for existing in merged:
+                    if existing.get('_single_char_kaiti') != single_text:
+                        continue
+                    if abs(group['y0'] - existing['y0']) <= 24:
+                        target = existing
+                        break
+                if target is not None:
+                    target['blocks'].extend(blocks)
+                    target['blocks'].sort(key=lambda b: (b['y0'], b['x0']))
+                    target['x0'] = min(target['x0'], group['x0'])
+                    target['y0'] = min(target['y0'], group['y0'])
+                    target['x1'] = max(target['x1'], group['x1'])
+                    target['y1'] = max(target['y1'], group['y1'])
+                    continue
+                group['_single_char_kaiti'] = single_text
+            merged.append(group)
+        return merged
 
     def _is_pdf_geom_aside_title_font(self, font_name):
         # 2026-12-19 10:40 新增：R40方案二——判断气泡标题字体（作用：仅粗楷体或标题字体才视为气泡标题；目的：避免第30页气泡普通首行被误当标题）
@@ -5374,6 +5444,12 @@ class MarkItDownApp:
 
     def _format_pdf_geom_aside_group(self, group):
         # 2026-12-19 10:40 修改：R40方案二——旁注先按视觉行组装并横向配对，再按行合并段落，标题需为气泡标题字体（作用：修复倾斜/双栏气泡错位与标题误判；目的：旁注引用块完整连贯）
+        # 2026-12-20 12:50 新增：R63方案A——由多个相同单字楷体（如“嗒”）组成的组直接输出为一行紧凑引用（作用：避免“嗒嗒”粘连或多个分行引用块；目的：与版本二单行“> 嗒 嗒 …”样式一致）
+        group_blocks = group.get('blocks') or []
+        if len(group_blocks) >= 2 and all(self._is_pdf_geom_single_char_kaiti_block(b) for b in group_blocks):
+            single_chars = [re.sub(r'\s+', '', b.get('flat_text') or '') for b in sorted(group_blocks, key=lambda b: (b['y0'], b['x0']))]
+            if len(set(single_chars)) == 1:
+                return '> ' + ' '.join(single_chars)
         rows = self._build_pdf_geom_aside_rows(group['blocks'])
         if not rows:
             return ''
@@ -8867,6 +8943,44 @@ class MarkItDownApp:
                     return
                 self._update_ui(status='Office渲染不可用，回退默认转换引擎...', progress=35)
 
+            # 2026-12-20 13:40 新增：R64——Excel无pandas化（混合方案）：.xls首选xlrd直接生成Markdown表格；.xlsx首选AnyDoc原生引擎；失败时继续走原有CLI/API/AnyDoc兜底链路
+            if original_file_ext == '.xls':
+                if _abort_if_cancelled():
+                    return
+                self._update_ui(status='旧版Excel(.xls)：使用xlrd直接生成Markdown表格...', progress=40)
+                if self._convert_xls_with_xlrd(original_input_file, output_path):
+                    self._finalize_conversion_output(
+                        original_input_file,
+                        original_input_file,
+                        output_path,
+                        images_dir,
+                        original_file_ext,
+                        extract_images=hasattr(self, 'extract_images_var') and self.extract_images_var.get(),
+                        embed_images=hasattr(self, 'embed_images_var') and self.embed_images_var.get()
+                    )
+                    self._update_ui(status='转换完成', progress=100)
+                    msg = f'文件已成功转换为 Markdown 格式并保存到:\n{output_path}'
+                    self.root.after(0, lambda: self._show_conversion_result(True, msg, output_path, output_folder))
+                    return
+            if original_file_ext == '.xlsx':
+                if _abort_if_cancelled():
+                    return
+                self._update_ui(status='Excel(.xlsx)：使用AnyDoc引擎直接生成Markdown表格...', progress=40)
+                if self.convert_office_with_anydoc(original_input_file, output_path):
+                    self._finalize_conversion_output(
+                        original_input_file,
+                        original_input_file,
+                        output_path,
+                        images_dir,
+                        original_file_ext,
+                        extract_images=hasattr(self, 'extract_images_var') and self.extract_images_var.get(),
+                        embed_images=hasattr(self, 'embed_images_var') and self.embed_images_var.get()
+                    )
+                    self._update_ui(status='转换完成', progress=100)
+                    msg = f'文件已成功转换为 Markdown 格式并保存到:\n{output_path}'
+                    self.root.after(0, lambda: self._show_conversion_result(True, msg, output_path, output_folder))
+                    return
+
             if _abort_if_cancelled():  # 2026-12-19 17:10 新增：R52第二批P0-2——CLI转换前取消检查点
                 return
             cmd = ["markitdown", input_file, "-o", output_path]
@@ -8893,7 +9007,11 @@ class MarkItDownApp:
                         stderr = ""
                     process = _Proc()
                 else:
-                    raise
+                    # 2026-12-20 13:40 修改：R64——CLI缺失且API回退失败时不再直接抛出（作用：让Office/Excel继续进入后续AnyDoc兜底或统一失败提示；目的：修复无pandas/无CLI环境的失败路径断点）
+                    class _Proc:
+                        returncode = 1
+                        stderr = "未找到markitdown命令，且内置转换API回退失败"
+                    process = _Proc()
 
             # 2026-12-19 01:16 修改：R32修复DOC原位图片——Office格式CLI失败时先用API（放宽归档限制+保留Base64）重试（作用：MarkItDown 0.1.10 CLI默认单成员32MB/累计128MB限制导致大DOC/DOCX失败后直接走AnyDoc丢图；目的：让归档限制设置对大文档生效并保留原位图片，仅影响Office格式，PDF/HTML等仍按原逻辑）
             if process.returncode != 0 and original_file_ext in ['.docx', '.doc', '.pptx']:
@@ -8968,6 +9086,10 @@ class MarkItDownApp:
                 # 针对 PDF 依赖缺失的特殊处理
                 if "MissingDependencyException" in stderr_output and "pdf" in stderr_output.lower():
                     error_msg = "检测到 MarkItDown 缺少 PDF 转换组件。\n\n请在终端运行以下命令修复：\npip install \"markitdown[pdf]\""
+                elif original_file_ext == '.xls':  # 2026-12-20 13:40 新增：R64——.xls所有引擎均失败时提示另存为.xlsx（先转XLSX）
+                    error_msg = ("旧版 Excel（.xls）转换失败：xlrd 不可用，或文件已加密/损坏。\n\n"
+                                 "建议：请先用 Excel/WPS 打开该文件，另存为 .xlsx 格式（先转 XLSX）后再转换。\n\n"
+                                 f"原始错误信息:\n{stderr_output}")
                 else:
                     error_msg = f'转换过程中出错:\n{stderr_output}'
                 
@@ -10198,6 +10320,12 @@ class MarkItDownApp:
                     converted_as_scanned_pdf = False
                     self._last_pdf_smart_page_snapshot = False  # 2026-12-19 15:20 修改：R51第一批P0-1——每个文件开始前复位整页快照标记（作用：避免沿用上一文件状态；目的：收尾判断仅基于本文件实际转换方式）
                     
+                    # 2026-12-20 13:40 新增：R64——Excel无pandas化（批量与单文件一致）：.xls首选xlrd直接生成Markdown表格；.xlsx首选AnyDoc；失败时继续走原有CLI/API/AnyDoc兜底
+                    if original_file_ext == '.xls':
+                        conversion_success = self._convert_xls_with_xlrd(original_input_file, output_path)
+                    elif original_file_ext == '.xlsx':
+                        conversion_success = self.convert_office_with_anydoc(original_input_file, output_path)
+                    
                     if original_file_ext in ['.mhtml', '.mht', '.html', '.htm']:
                         conversion_success = self._convert_html_like_to_mixed_markdown(input_file, output_path, images_dir)
                         if not conversion_success:
@@ -10325,7 +10453,10 @@ class MarkItDownApp:
                         last_success_output_path = output_path  # 2026-12-19 16:00 修改：R51第一批P1-10——记录最近成功输出路径（作用/目的：同上）
                     else:
                         # 2026-12-19 14:48 修改：R51第一批P0-3——失败列表统一使用源文件名（作用：避免MHTML/DOC临时转换文件路径泄漏到失败提示/清单；目的：结果准确指向用户原始文件）
-                        failed_conversions.append((original_input_file, "所有转换方法均失败"))
+                        fail_reason = "所有转换方法均失败"
+                        if original_file_ext == '.xls':  # 2026-12-20 13:40 修改：R64——.xls所有引擎均失败时失败原因提示另存为.xlsx
+                            fail_reason = "所有转换方法均失败（旧版 .xls 请先用 Excel/WPS 另存为 .xlsx 后再转换）"
+                        failed_conversions.append((original_input_file, fail_reason))
                         self.root.after(0, lambda f=original_input_file: self.pending_files_listbox.insert(tk.END, os.path.basename(f)))
                     
                 except Exception as e:
@@ -10476,6 +10607,105 @@ class MarkItDownApp:
             return True
         except Exception as e:
             print(f"AnyDoc兜底转换失败: {str(e)}")
+            return False
+
+    def _convert_xls_with_xlrd(self, input_file, output_path):  # 2026-12-20 13:40 新增：R64——Excel无pandas化（混合方案首选）：用xlrd直接读取.xls并生成Markdown表格（不依赖pandas）
+        """用 xlrd 直接读取 .xls 并生成 GFM Markdown 表格；成功返回 True，失败返回 False 由调用方走兜底提示"""
+        try:
+            import xlrd
+        except Exception as e:
+            print(f"xlrd 不可用，跳过 .xls 直接转换: {e}")
+            return False
+        try:
+            try:
+                book = xlrd.open_workbook(input_file, formatting_info=True)  # 作用：读取合并单元格信息；目的：准确还原表格结构
+            except Exception:
+                book = xlrd.open_workbook(input_file)  # 个别旧版BIFF/特殊文件不支持formatting_info时降级读取，仍可转换
+        except Exception as e:
+            print(f"xlrd 打开 .xls 失败: {e}")
+            return False
+
+        def _escape_cell(value):  # 转义Markdown表格特殊字符（竖线/反斜杠/换行）
+            text = str(value).replace('\\', '\\\\').replace('|', '\\|')
+            return text.replace('\r\n', '<br>').replace('\r', '<br>').replace('\n', '<br>').strip()
+
+        def _format_cell(sheet, row, col):  # 按xlrd单元格类型格式化：空/文本/数字/日期/布尔/错误
+            cell_type = sheet.cell_type(row, col)
+            value = sheet.cell_value(row, col)
+            if cell_type in (xlrd.XL_CELL_EMPTY, xlrd.XL_CELL_BLANK):
+                return ''
+            if cell_type == xlrd.XL_CELL_NUMBER:
+                try:
+                    number = float(value)
+                    if number.is_integer():
+                        return str(int(number))
+                    return format(number, '.15g')
+                except Exception:
+                    return _escape_cell(value)
+            if cell_type == xlrd.XL_CELL_DATE:
+                try:
+                    dt = xlrd.xldate_as_datetime(value, book.datemode)
+                    if dt.hour == 0 and dt.minute == 0 and dt.second == 0 and dt.microsecond == 0:
+                        return dt.strftime('%Y-%m-%d')
+                    return dt.strftime('%Y-%m-%d %H:%M:%S')
+                except Exception:
+                    return _escape_cell(value)
+            if cell_type == xlrd.XL_CELL_BOOLEAN:
+                return 'TRUE' if value else 'FALSE'
+            if cell_type == xlrd.XL_CELL_ERROR:
+                try:
+                    return str(xlrd.error_text_from_code.get(int(value), f'#ERROR({value})'))
+                except Exception:
+                    return f'#ERROR({value})'
+            return _escape_cell(value)
+
+        try:
+            parts = []
+            for sheet in book.sheets():
+                sheet_name = _escape_cell(sheet.name or '').strip() or 'Sheet'
+                last_row = -1
+                last_col = -1
+                for r in range(sheet.nrows):
+                    for c in range(sheet.ncols):
+                        if sheet.cell_type(r, c) not in (xlrd.XL_CELL_EMPTY, xlrd.XL_CELL_BLANK):
+                            last_row = max(last_row, r)
+                            last_col = max(last_col, c)
+                if last_row < 0 or last_col < 0:
+                    parts.append(f"## {sheet_name}\n\n（空工作表）")
+                    continue
+                first_row = 0
+                for r in range(last_row + 1):  # 跳过表格开头空行，首个非空行作为Markdown表头
+                    if any(sheet.cell_type(r, c) not in (xlrd.XL_CELL_EMPTY, xlrd.XL_CELL_BLANK) for c in range(last_col + 1)):
+                        first_row = r
+                        break
+                table_rows = []
+                for r in range(first_row, last_row + 1):
+                    table_rows.append([_format_cell(sheet, r, c) for c in range(last_col + 1)])
+                width = max(len(row) for row in table_rows) if table_rows else 0
+                if width <= 0:
+                    parts.append(f"## {sheet_name}\n\n（空工作表）")
+                    continue
+
+                def _pad(row, width=width):
+                    return row + [''] * (width - len(row))
+
+                lines = [
+                    f"## {sheet_name}",
+                    '',
+                    '| ' + ' | '.join(_pad(table_rows[0])) + ' |',
+                    '| ' + ' | '.join(['---'] * width) + ' |',
+                ]
+                for row in table_rows[1:]:
+                    lines.append('| ' + ' | '.join(_pad(row)) + ' |')
+                parts.append('\n'.join(lines))
+            markdown = '\n\n'.join(parts).strip()
+            if not markdown:
+                return False
+            with open(output_path, 'w', encoding='utf-8') as f:
+                f.write(markdown + '\n')
+            return True
+        except Exception as e:
+            print(f"xlrd 转换 .xls 失败: {e}")
             return False
 
     def convert_word_to_markdown(self, input_file, output_path):

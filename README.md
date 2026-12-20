@@ -11,7 +11,7 @@ Windows 平台下的多格式文档转 Markdown 图形工具，基于 Python、T
 
 ## 当前定位
 
-- 当前版本：v0.1.10（版本日期 20261219）
+- 当前版本：v0.1.10（版本日期 20261219；最新构建 20261220）
 - 平台：Windows
 - 语言：Python
 - 图形框架：Tkinter / customtkinter / ttk
@@ -25,7 +25,9 @@ Windows 平台下的多格式文档转 Markdown 图形工具，基于 Python、T
 
 ## 主要能力
 
-- 支持 PDF、Word、Excel、PPT、HTML、HTM、MHTML 等多类文档转换（含旧版 Office 格式 .doc / .xls / .ppt；其中 .xls/.ppt 兜底依赖 AnyDoc 引擎）
+- 支持 PDF、Word、Excel、PPT、HTML、HTM、MHTML 等多类文档转换（含旧版 Office 格式 .doc / .xls / .ppt；其中 .xls 首选 xlrd 直接解析、.ppt 兜底依赖 AnyDoc 引擎）
+- Excel 转换不依赖 pandas：.xlsx 首选 AnyDoc 原生引擎；.xls 首选 xlrd 直接解析生成 Markdown 表格（多工作表标题、空表占位、日期/布尔/竖线转义/单元格换行处理）；.xls 无法解析（如加密、损坏或缺少 xlrd）时提示“请另存为 .xlsx 后转换（先转 XLSX）”
+- PDF 矢量短楷体拟声字修正（R63方案A）：1~2 字短楷体倾斜行放宽方向过滤并保留，同页相邻同字单字楷体旁注合并为一行紧凑引用，避免漫画类拟声字漏识别
 - 支持单文件转换与批量转换
 - 支持转换后 Markdown 预览
 - 支持“文档输出模式”与“图片输出策略”组合控制
@@ -40,7 +42,8 @@ Windows 平台下的多格式文档转 Markdown 图形工具，基于 Python、T
 
 ## 增强引擎与关键能力
 
-- **AnyDoc 兜底引擎**（Firecrawl AnyDoc，纯 Rust）：对 Office 文档（DOC/DOCX/XLS/XLSX/PPT/PPTX）在其他转换方法均失败时自动启用，保留标题层级与表格结构
+- **AnyDoc 引擎**（Firecrawl AnyDoc，纯 Rust，不依赖 pandas）：`.xlsx` 首选的 Excel 转换引擎（转义、日期、布尔等输出质量优于 pandas 路线），同时作为 Office 文档（DOC/DOCX/XLSX/XLS/PPT/PPTX）在其他转换方法均失败时的自动兜底，保留标题层级与表格结构；不支持旧版 `.xls`
+- **xlrd 引擎**：`.xls` 首选直接解析（不依赖 pandas，由 MarkItDown 可选依赖自动收集进 EXE），逐工作表输出 Markdown 表格；解析失败或无 xlrd 时回退提示另存为 `.xlsx`
 - **pdf-inspector 引擎**（Firecrawl pdf-inspector，纯 Rust）：纯文本型 PDF 的智能识别（detect_pdf）与高质量 Markdown 输出；设置页新增「PDF 引擎策略」下拉：自动(默认) / 图文混排优先 / pdf-inspector优先（仅作用于智能转换模式，保持版式与扫描件 OCR 路径不变）
 - **MarkItDown 0.1.10**（2026-12-19）：升级推荐引擎版本，支持归档/PDF 资源限制显式配置，并与旧版接口保持兼容；DOC/DOCX/PPTX 原位图片以完整 data URI 内嵌保留，不再因归档限制丢失
 - **RapidOCR 3.10.1 可选高精度 OCR**（2026-12-18 接入）：设置页可启用并配置模型目录；需本地三模型齐全且 SHA256 校验通过，默认关闭；未启用、模型缺失或异常时自动回退 Tesseract
@@ -50,6 +53,8 @@ Windows 平台下的多格式文档转 Markdown 图形工具，基于 Python、T
 
 - PDF 当前已形成专用图文混排转换路径，优先保证图文混合与相对位置保留；pdf-inspector 作为纯文本型 PDF 的补充引擎（默认自动模式，仅 text_based 触发）
 - Word 当前整体转换效果较稳定；AnyDoc 作为 Office 转换的最终兜底
+- Excel 已实现无 pandas 转换：`.xlsx` 首选 AnyDoc、`.xls` 首选 xlrd（多工作表/空表占位/日期/布尔/竖线转义/换行均已验证）；单文件与批量链路一致，失败时回退 MarkItDown 与 AnyDoc 兜底
+- PDF 矢量短楷体拟声字最小修正（R63方案A）已合入：仅放宽 1~2 字短楷体倾角行并合并相邻同字单字旁注，其余页面文本逐字符保持不变
 - HTML / HTM / MHTML 已补充图文混排与书签导出专用处理；书签文件采用 HTMLParser 事件流 + DL 栈结构化解析（不依赖 DOM 树容错，完整还原全部文件夹与可点击链接，避免旧版 markitdown 对深层 HTML 的纯文本回退），回归与真实 Chrome 导出文件验证通过
 - 工程整体可编译、可运行，当前更应优先做验证补强而不是频繁改动主流程
 
@@ -72,7 +77,7 @@ python .\AnyToMD_main.py
 ### 方式二：运行已打包程序
 
 - 打包成功后输出到 `dist/AnyToMD_v{APP_VERSION}_{打包当日YYYYMMDD}.exe`（当前版本 v0.1.10，例如打包日期为 20261219 时文件名为 `AnyToMD_v0.1.10_20261219.exe`）
-- 外置模型/外置运行库模式还需将对应外置目录与 EXE 放在同一级目录；当前 `dist/` 已提供 v0.1.10（20261219）模式 1 全内置单 EXE 产物 `AnyToMD_v0.1.10_20261219.exe`（含 RapidOCR 代码/依赖与 3 个模型），重新构建仍按方式三执行
+- 外置模型/外置运行库模式还需将对应外置目录与 EXE 放在同一级目录；当前 `dist/` 已提供 v0.1.10 模式 1 全内置单 EXE 最新产物 `AnyToMD_v0.1.10_20261220.exe`（含 RapidOCR 代码/依赖与 3 个模型以及 xlrd / AnyDoc 等全部模块），旧版 `AnyToMD_v0.1.10_20261219.exe` 保留作参考，重新构建仍按方式三执行
 
 ### 方式三：重新打包（三种产品形态）
 
@@ -93,6 +98,7 @@ python .\AnyToMD_build.py
 - **详细步骤、产物结构、模型准备、分发方式与验收清单见 [docs/打包指南.md](docs/打包指南.md)**。
 - 打包注意：请在**与依赖安装完全相同的单一 Python 环境**中运行。脚本内部统一以 `sys.executable -m PyInstaller` 执行打包，从机制上避免“依赖收集解释器与 PyInstaller 解释器不一致”的问题；若本机装有多个 Python 版本或无关的 torch/torchvision/pandas 等大库，建议使用干净虚拟环境打包，以免分析阶段加载无关二进制。
 - 切换产品形态时，请先另存上一次产物并清理 `dist/` 中残留的 `AnyToMD_OCR_models/`、`AnyToMD_OCR_runtime/`，避免不同形态目录混用。
+- 依赖说明：`requirements.txt` 与 `requirements-lock.txt` 均不包含 pandas（开发与运行都不需要）；开发环境仍需 MarkItDown（锁定 0.1.10）、xlrd（锁定 2.0.2）与 Firecrawl AnyDoc（锁定 0.2.4），xlrd 在打包时由 MarkItDown 可选依赖自动收集进 EXE。
 
 ## 使用说明
 
@@ -119,8 +125,9 @@ python .\AnyToMD_build.py
 - 设置页“下载地址”窗口可查看、复制、下载 RapidOCR 模型（每个模型 1 个主地址 + 2 个备用地址，下载后校验 SHA256）并检测全部地址，当前模型保存目录随设置动态更新；程序不会自动联网下载模型，未启用/模型缺失/校验失败/运行异常时自动回退 Tesseract
 - 三种产品形态（全内置单 EXE / 模型外置 / 外置运行库+模型）的打包与分发方法见 [docs/打包指南.md](docs/打包指南.md)；外置目录需与 EXE 保持同级，未放运行库或模型时 RapidOCR 自动回退 Tesseract，不影响其他功能
 - 设置页可调整 MarkItDown 归档单成员上限与累计解压上限（默认放宽以兼容旧版行为，PDF 输入大小限制随单成员上限生效）
-- 文件选择框已包含旧版 .xls / .ppt 类型（其转换兜底依赖 AnyDoc 引擎；未安装 AnyDoc 时功能检查会提示“不完全支持”）
-- 打包体积控制说明：onnxruntime 仅收集运行所需原生二进制（tools / transformers / datasets 等已排除）；AnyDoc / pdf-inspector 的原生 .pyd 由打包脚本按实际安装位置收集，避免换机后“未安装”误报
+- 文件选择框已包含旧版 .xls / .ppt 类型（.xls 首选 xlrd 直接解析，失败时提示“请另存为 .xlsx 后转换（先转 XLSX）”；.ppt 兜底依赖 AnyDoc 引擎；未安装 AnyDoc 时功能检查会提示“不完全支持”）
+- Excel（.xlsx）若存在空工作表会被 AnyDoc 省略、合并表头可能产生空白表头行，属 AnyDoc 既有行为；`.xls` 与 `.xlsx` 转换均不需要 pandas
+- 打包体积控制说明：onnxruntime 仅收集运行所需原生二进制（tools / transformers / datasets 等已排除）；AnyDoc / pdf-inspector 的原生 .pyd 由打包脚本按实际安装位置收集，避免换机后“未安装”误报；项目不依赖 pandas（requirements.txt / requirements-lock.txt 均不含 pandas，打包脚本排除 pandas），xlrd 由 markitdown 可选依赖自动收集
 - “图片输出策略”并不是对所有格式、所有模式都完全等价生效
 - AnyDoc / pdf-inspector 均为可选增强引擎：未安装时自动回退到原有转换链路，不影响任何现有功能
 - 设置页「检查功能完整性」可查看 AnyDoc / pdf-inspector 的安装状态与功能完整性
